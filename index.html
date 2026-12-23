@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: 'unsafe-inline'; style-src 'self' file: 'unsafe-inline'; img-src 'self' data: file:; media-src 'self' file: data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>琴键侦探 · 下一局，换你来弹</title>
+<link href="web/style.css" rel="stylesheet">
+</head>
+<body>
+<main>
+<header>
+ <a id="home" href="#stage" aria-label="回到演奏区"><svg viewBox="0 0 46 42" fill="currentColor" aria-hidden="true"><path d="M1 16h4v10H1zm8-6h4v22H9zm16-3h4v28h-4zm8 4h4v20h-4zm8 5h4v10h-4z"/><path fill="#f24b18" d="M17 1h4v40h-4z"/></svg>琴键侦探</a>
+ <nav id="choose" aria-label="选择曲目"><button type="button" data-piece="0" aria-pressed="true">织光</button><button type="button" data-piece="1" aria-pressed="false">余烬</button><button type="button" data-piece="2" aria-pressed="false">致爱丽丝</button></nav>
+ <button type="button" id="how" class="plain">映射原理 ↘</button>
+</header>
+<section id="stage" data-song="silk" aria-label="离线听音与节奏挑战">
+ <div class="intro">
+  <div class="music">
+   <span id="source">丝之歌　/　原创编配</span>
+   <h1 id="song">织光</h1>
+   <div class="blurb" id="context">71 次按下，走位织成低音，攻击键接出旋律。</div>
+  </div>
+  <div class="hitbox">
+   <div id="readout"><div class="light" id="mode">原局回放</div><div id="now"><b id="key">L</b><span class="arrow">⟶</span><b id="note">A4 · D4</b></div><span id="metric">第一颗音即将落下</span></div>
+   <div class="hidden" id="result" role="status"><div class="light" id="judgement">准备</div><div id="tally">0 / 71</div><span id="stats">空格或点屏幕，跟上节奏</span></div>
+  </div>
+ </div>
+ <button type="button" id="pad" aria-label="节奏挑战敲击区">
+   <canvas id="roll" aria-hidden="true"></canvas>
+   <span id="tapHint">亮点经过竖线时按空格或点这里</span>
+ </button>
+ <div id="bar"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="20.6" value="0" step="0.001" aria-label="回放进度"><span id="length">0:21</span></div>
+ <div id="controls">
+  <div class="actions"><button id="start" type="button"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1L15 8 3 15z"/></svg><span id="playlabel">听一遍</span></button><button id="challenge" type="button">跟弹挑战</button><button id="reset" class="round" type="button" aria-label="从头开始" title="从头开始">↺</button></div>
+  <span id="help" role="status">听一遍，再跟着光点敲节奏。</span>
+ </div>
+</section>
+<div class="below"><span id="fact">按键和音色来自真实记录</span><span id="numbers">00 / 71</span></div>
+<section id="mapping">
+ <p class="label">触键实验室　/　原理与试听</p>
+ <h2>同一个 J 键，为什么有轻重？</h2>
+ <p class="text">在《织光》里，这两次 J 都配成了 A4。按住的时间几乎一样，穿过中段的速度却相差一倍多。点下面两次实测，听听效果。</p>
+ <div class="samples">
+ <button class="sample" data-tap="0" type="button"><small>轻一些　/　实测片段</small><strong>0.1684 <em>m/s</em></strong><span>按住 67.9 毫秒　→　−18.45 dBFS</span><b>试听 ↗</b></button>
+ <button class="sample" data-tap="1" type="button"><small>重一些　/　实测片段</small><strong>0.3482 <em>m/s</em></strong><span>按住 68.7 毫秒　→　−12.01 dBFS</span><b>试听 ↗</b></button>
+ </div>
+ <div class="try"><label for="speed">试着改变模拟下压速度</label><span><output id="speedLabel">0.3482</output> m/s</span></div>
+ <input type="range" min="0.03" max="0.55" step="0.0001" value="0.3482" id="speed">
+ <div class="chain"><p><small>速度百分位</small><output id="rank">98.1%</output></p><i>→</i><p><small>虚拟琴键用时</small><output id="duration">22.9 ms</output></p><i>→</i><p><small>控制电平</small><output id="level">−12.01 dBFS</output></p></div>
+ <p class="text">第一晚的 3,939 次按键组成速度参照组。根据速度排名，把第二晚的每次按下换算成 70 至 22 毫秒的虚拟琴键用时，再交给琴房的对数回归模型。没有可信速度时就用训练均值。这里的电平控制单音混音前的强弱，音高由编曲决定。</p>
+ <p class="text">上方挑战比较你的敲击时刻与原局按键时刻。普通空格键不会报告下压速度。网页不会读取其他程序中的按键，也不需要连接磁轴键盘。</p>
+ <p class="text" id="sampleStatus" role="status"></p>
+ <button type="button" id="back">回去再弹一局 ↑</button>
+</section>
+<footer><span>琴键侦探　·　改变世界的“力”课程项目</span><span>本地播放　/　无网络请求</span><details><summary>音乐与数据来源</summary><p>琴键采样及三份游戏操作数据来自项目实录。《织光》和《余烬》采用原创编配。《致爱丽丝》为贝多芬 WoO 59 的片段，按 Mutopia Project 中 Stelios Samelis 整理的公版曲谱翻弹，先取左手引子，再接主题。游戏名仅用于说明按键的来源，未附游戏录屏和原音轨。作者自写软件采用 MIT 许可，录音、编配、数据及图片单独说明。</p></details><details><summary>许可与署名</summary><p>自写软件采用 MIT 许可，音频、数据与图片不适用代码许可。音乐与演奏数据供体验、学习和课堂展示。项目地址为 github.com/luo-lab7/piano-touch。</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px">MIT License
+
+Copyright (c) 2026 luo-lab7
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></details></footer>
+</main>
+<audio id="music" preload="auto"></audio><audio id="example" preload="auto"></audio>
+<script src="web/data.js"></script>
+<script src="web/app.js"></script>
+</body></html>

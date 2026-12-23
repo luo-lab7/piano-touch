@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.jpg binary
+*.wav binary
+*.mp3 binary
+*.html text eol=lf
+*.js text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
